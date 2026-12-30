@@ -192,10 +192,12 @@ adlb08 <- adlb07 %>%
     ANRHI = LBSTNRHI,
     A1LO = LBSTNRLO,
     A1HI = LBSTNRHI,
-    R2A1LO = AVAL / A1LO,
-    R2A1HI = AVAL / A1HI,
-    BR2A1LO = BASE / A1LO,
-    BR2A1HI = BASE / A1HI,
+    # A zero reference limit (e.g. BASO/EOS lower limit) cannot form a ratio;
+    # leave it missing instead of Inf/NaN, which Dataset-JSON cannot represent
+    R2A1LO = ifelse(!is.na(A1LO) & A1LO != 0, AVAL / A1LO, NA_real_),
+    R2A1HI = ifelse(!is.na(A1HI) & A1HI != 0, AVAL / A1HI, NA_real_),
+    BR2A1LO = ifelse(!is.na(A1LO) & A1LO != 0, BASE / A1LO, NA_real_),
+    BR2A1HI = ifelse(!is.na(A1HI) & A1HI != 0, BASE / A1HI, NA_real_),
     ONE = abs((LBSTRESN - (1.5 * LBSTNRHI))),
     TWO = abs(((.5 * LBSTNRLO) - LBSTRESN)),
     ALBTRVAL = ifelse(ONE > TWO, ONE, TWO),
